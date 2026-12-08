@@ -137,11 +137,11 @@ function createQuickNote(atClientPos = null, initialText = '', extra = {}) {
   const worldPos = _View.clientToPos(cPos);
   const fs = Math.max(14, Math.min(20, 16 / _View.state.S));
 
-  // Slight cascade offset so repeated quick-notes don't stack invisibly
+  // Cascade offset so repeated quick-notes stay clearly separated
   if (!atClientPos) {
-    const countRecent = _NODES.filter(n => !n.deleted).length % 5;
-    worldPos[0] += countRecent * (18 / _View.state.S);
-    worldPos[1] += countRecent * (18 / _View.state.S);
+    const countRecent = _NODES.filter(n => !n.deleted && n.kind !== 'frame').length % 5;
+    worldPos[0] += (countRecent - 1) * (44 / _View.state.S);
+    worldPos[1] += (countRecent - 1) * (76 / _View.state.S);
   }
 
   const nodeObj = Object.assign({
@@ -150,7 +150,7 @@ function createQuickNote(atClientPos = null, initialText = '', extra = {}) {
     fontSize: fs,
     text: initialText,
     updatedAt: Date.now(),
-    style: { backgroundColor: '#ffffff', color: '#1e293b' }
+    style: { backgroundColor: 'transparent' }
   }, extra);
 
   const h = applyAction({ type: 'A', nodes: [nodeObj] });
