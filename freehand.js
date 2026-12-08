@@ -1,130 +1,136 @@
-class FreeHand{
-  status = null;// null / 'ready' / 'drawing'
+class FreeHand {
+  status = null; // null / 'ready' / 'drawing'
   points = [];
   path = null;
   svg = null;
-  
+
   static svgns = 'http://www.w3.org/2000/svg';
 
-  stop(){
+  stop() {
     this.status = null;
     this.toggleButton(false);
     this.fieldSetVisible(false);
   }
-  
-  ready(){
+
+  ready() {
     this.status = 'ready';
     this.points = [];
     this.toggleButton(true);
     this.fieldSetVisible(true);
     this.createSVG(this);
   }
-  
-  toggleButton(go){
-    var cl = _('#btnFreehand').classList;
-    if(go){
+
+  toggleButton(go) {
+    const cl = _('#btnFreehand').classList;
+    if (go) {
       cl.add('btn-primary');
-      cl.remove('btn-outline-primary');
-    }else{
+      cl.remove('btn-outline-secondary');
+    } else {
       cl.remove('btn-primary');
-      cl.add('btn-outline-primary');
+      cl.add('btn-outline-secondary');
     }
   }
-  
-  fieldSetVisible(vis){
-    _('#freehandField').style.display = vis?'':'none';
+
+  fieldSetVisible(vis) {
+    _('#freehandField').style.display = vis ? '' : 'none';
   }
-  
-  createSVG(T){
+
+  createSVG(T) {
+    const r = typeof getContainerRect === 'function' ? getContainerRect() : { width: width, height: height };
     T.svg = document.createElementNS(T.svgns, 'svg');
     T.svg.id = 'freehandsvg';
-    T.svg.setAttributeNS(null, 'width', width);
-    T.svg.setAttributeNS(null, 'height', height);
-  
+    T.svg.setAttributeNS(null, 'width', r.width);
+    T.svg.setAttributeNS(null, 'height', r.height);
+
     T.path = document.createElementNS(T.svgns, 'path');
-    T.path.setAttributeNS( null, 'stroke', 'blue');
-    T.path.setAttributeNS(null,  'fill', 'none');
-    T.path.setAttributeNS(null,  'strokeWidth', '2');
+    T.path.setAttributeNS(null, 'stroke', APP_SETTINGS.theme === 'dark' ? '#60a5fa' : '#2563eb');
+    T.path.setAttributeNS(null, 'fill', 'none');
+    T.path.setAttributeNS(null, 'stroke-width', '3');
+    T.path.setAttributeNS(null, 'stroke-linecap', 'round');
+    T.path.setAttributeNS(null, 'stroke-linejoin', 'round');
     T.svg.appendChild(T.path);
-    
-    // for some reason svg is not properly added otherwise.
-    // _('#freehandField').appendChild(T.svg);
-    _('#freehandField').innerHTML += T.svg.outerHTML;
+
+    _('#freehandField').innerHTML = '';
+    _('#freehandField').appendChild(T.svg);
     T.svg = _('#freehandsvg');
-    T.path = _FreeHand.svg.childNodes[0];
-    
+    T.path = T.svg.childNodes[0];
   }
-  
+
   draw(T) {
-    if (T.points.length > 3) {
-     
+    if (T.points.length > 1) {
       T.path.setAttributeNS(
-        null, 
-        'd', 
-        'M ' + T.points.map(a => a[0] + ' ' + a[1]).join(' L')
+        null,
+        'd',
+        'M ' + T.points.map(a => a[0] + ' ' + a[1]).join(' L ')
       );
-  
     }
   }
-  
+
   constructor() {
-    var T = this
-    _('#btnFreehand').onclick = function() {
+    const T = this;
+    _('#btnFreehand').onclick = function () {
       if (T.status) {
         T.stop();
       } else {
         T.ready();
       }
-    }
-    
+    };
+
     _('#freehandField').onmouseup = function (e) {
-      console.log(e);
-      // return 0
       T.stop();
       e.stopPropagation();
-    
-      const minPs = [0,0];
-      const maxPs = [0,0];
+
+      if (T.points.length < 2) {
+        if (T.svg && T.svg.parentElement) T.svg.parentElement.removeChild(T.svg);
+        return;
+      }
+
+      const minPs = [0, 0];
+      const maxPs = [0, 0];
       const d = 10;
-      [0,1].forEach(j => {
+      [0, 1].forEach(j => {
         minPs[j] = -d + Math.min.apply(Math, T.points.map(a => a[j]));
-        T.points.forEach(a => { a[j] -= minPs[j];});
+        T.points.forEach(a => { a[j] -= minPs[j]; });
         maxPs[j] = Math.max.apply(Math, T.points.map(a => a[j]));
       });
       T.draw(T);
-      T.svg.setAttribute('width', maxPs[0] + d )
-      T.svg.setAttribute('height', maxPs[1] + d )
-      T.svg.id = "";
-      
-      // setTimeout(function(){
+      T.svg.setAttribute('width', Math.max(20, maxPs[0] + d));
+      T.svg.setAttribute('height', Math.max(20, maxPs[1] + d));
+      T.svg.id = '';
+
       applyAction({
         type: 'A',
-        
         nodes: [{
           text: T.svg.outerHTML,
-          mousePos: [ minPs[0] ,  minPs[1]],
-          style: { color: '#0000ff', strokeWidth: 5, fill:'none'},
+          mousePos: [minPs[0], minPs[1]],
+          style: {
+            color: APP_SETTINGS.theme === 'dark' ? '#60a5fa' : '#2563eb',
+            strokeWidth: 3,
+            fill: 'none'
+          }
         }]
-      })
-      // }, 50);
-    
-      T.svg.parentElement.removeChild(T.svg);
-    }
-    
+      });
+
+      if (T.svg && T.svg.parentElement) {
+        T.svg.parentElement.removeChild(T.svg);
+      }
+    };
+
     _('#freehandField').onmousedown = function (e) {
       T.status = 'drawing';
+      T.points = [];
+      const p = typeof toContainerPos === 'function' ? toContainerPos(e.clientX, e.clientY) : [e.clientX, e.clientY];
+      T.points.push(p);
       e.stopPropagation();
-    }
-    
+    };
+
     _('#freehandField').onmousemove = function (e) {
-      if( T.status == 'drawing'){
-        T.points.push([e.clientX, e.clientY]);
+      if (T.status === 'drawing') {
+        const p = typeof toContainerPos === 'function' ? toContainerPos(e.clientX, e.clientY) : [e.clientX, e.clientY];
+        T.points.push(p);
         T.draw(T);
       }
       e.stopPropagation();
-    }
-    
-    console.log("Created a FreeHand");
+    };
   }
-      
 }
