@@ -332,6 +332,7 @@ input[type="file"].d-none,
   padding: 0.35em 0.75em;
   font-weight: 700;
   font-size: 0.95em;
+  color: var(--np-accent);
   border-bottom: 1px solid rgba(59, 130, 246, 0.25);
   border-radius: 12px 12px 0 0;
   background-color: rgba(59, 130, 246, 0.08);
@@ -618,6 +619,22 @@ input[type="file"].d-none,
   width: 100%;
   margin: 0 auto 0.85rem auto;
 }
+
+#np-list-new-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#btnViewCanvas.active,
+#btnViewList.active {
+  background-color: var(--np-accent);
+  border-color: var(--np-accent);
+  color: #ffffff;
+}
+
+.np-list-card-body h1 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.35rem; }
+.np-list-card-body h2 { font-size: 1.12rem; font-weight: 700; margin-bottom: 0.3rem; }
+.np-list-card-body h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem; }
 
 .np-list-cards {
   max-width: 900px;

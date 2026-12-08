@@ -416,12 +416,10 @@ function showPromptModal(title, label, defaultValue, onConfirm) {
   const input = _('#npPromptModalInput');
   input.value = defaultValue || '';
   const confirmBtn = _('#npPromptModalConfirm');
-  const modalEl = _('#npPromptModal');
-  const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
 
   const submit = function () {
     const val = input.value;
-    modal.hide();
+    $('#npPromptModal').modal('hide');
     onConfirm(val);
   };
   confirmBtn.onclick = submit;
@@ -431,6 +429,6 @@ function showPromptModal(title, label, defaultValue, onConfirm) {
       submit();
     }
   };
-  modal.show();
-  setTimeout(() => { input.focus(); input.select(); }, 180);
+  $('#npPromptModal').modal('show');
+  setTimeout(() => { input.focus(); input.select(); }, 220);
 }

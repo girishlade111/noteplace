@@ -422,13 +422,19 @@ function setViewMode(mode) {
   saveAppSetting('viewMode', mode);
   const isList = mode === 'list';
   const listPanel = _('#np-list-view');
+  const hud = _('#np-bottom-right-hud');
+  const fab = _('#np-floating-actions');
   const btnCanvas = _('#btnViewCanvas');
   const btnList = _('#btnViewList');
   if (listPanel) listPanel.style.display = isList ? 'flex' : 'none';
+  if (hud) hud.style.display = isList ? 'none' : 'flex';
+  if (fab) fab.style.display = isList ? 'none' : 'flex';
   if (btnCanvas) btnCanvas.classList.toggle('active', !isList);
   if (btnList) btnList.classList.toggle('active', isList);
   if (isList) {
     refreshListView();
+  } else {
+    refreshMinimap();
   }
 }
 
