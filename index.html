@@ -1,219 +1,341 @@
 <!DOCTYPE html>
+<html lang="en" data-theme="light">
 <head>
   <title>Noteplace</title>
   <meta charset="utf-8">
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
   <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
   <script src="jquery.ui.rotatable.min.js"></script>
   <link rel="stylesheet" type="text/css" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css">
-  <LINK rel="stylesheet" href="style.css" type="text/css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="style.css" type="text/css">
   <script src="https://kit.fontawesome.com/79df4a17eb.js" crossorigin="anonymous"></script>
-  <script defer src="bs_icons.js"></script>  
+  <script defer src="bs_icons.js"></script>
   <meta name="google-site-verification" content="pTaTT_vGqPKQm-WzyqbuDB8Iw7y3MzcO17Pll-n6owQ" />
 </head>
 <body>
-  <!-- https://startbootstrap.com/previews/simple-sidebar -->
   <div class="d-flex toggled" id="wrapper">
-    <div class="bg-light border-right" id="sidebar-wrapper">
-      <div class="sidebar-heading">Start Bootstrap </div>
-      <ul class="list-unstyled ps-0 d-grid gap-2">
-        <li class="mb-1 d-grid gap-2">
-          <div id="np-places-header">
+    <!-- Left Sidebar -->
+    <div id="sidebar-wrapper">
+      <div class="sidebar-heading d-flex align-items-center justify-content-between">
+        <span class="np-brand"><i class="bi-grid-1x2-fill me-2"></i>Noteplace</span>
+        <span id="np-save-status" class="np-save-badge saved">Saved</span>
+      </div>
+
+      <ul class="list-unstyled ps-0 d-grid gap-2 px-2">
+        <!-- Workspaces / Boards -->
+        <li class="mb-1">
+          <div class="d-flex align-items-center justify-content-between">
+            <button class="btn btn-toggle align-items-center" data-bs-toggle="collapse" data-bs-target="#boards-collapse" aria-expanded="true">
+              Boards
+            </button>
+            <button id="btnNewBoardSidebar" class="btn btn-sm np-icon-btn" type="button" title="New board">
+              <i class="bi-plus-lg"></i>
+            </button>
+          </div>
+          <div class="collapse show" id="boards-collapse">
+            <ul id="sidebar-boards-list" class="list-unstyled ps-2 mb-1 d-grid gap-1"></ul>
+          </div>
+        </li>
+
+        <!-- Places -->
+        <li class="mb-1 d-grid gap-1">
+          <div id="np-places-header" class="d-flex align-items-center flex-wrap">
             <button id="btnPlaces" class="btn btn-toggle align-items-center collapsed places-name" data-bs-toggle="collapse" data-bs-target="#places-collapse" aria-expanded="false">
               Places
             </button>
-            <button class="btn" onclick="gotoState({T:[0,0],S:1},0);" title="Home">
+            <button class="btn btn-sm np-icon-btn" type="button" onclick="gotoState({T:[0,0],S:1},true);" title="Home">
               <i class="bi-house-door"></i>
             </button>
-            <button class="btn" title="New folder" id="btnNewHomeSubFolder">
+            <button class="btn btn-sm np-icon-btn" type="button" title="New folder" id="btnNewHomeSubFolder">
               <i class="bi-folder-plus"></i>
             </button>
-            <button class="btn" title="New place" id="btnNewHomeSubPlace">
+            <button class="btn btn-sm np-icon-btn" type="button" title="Save current view as Place" id="btnNewHomeSubPlace">
               <i class="bi-plus-square-dotted"></i>
             </button>
-            <button class="btn" title="Temp copy current place" id="btnSaveView">
+            <button class="btn btn-sm np-icon-btn" type="button" title="Temp copy current place" id="btnSaveView">
               <i class="bi-stickies"></i>
             </button>
           </div>
           <div class="collapse" id="places-collapse">
-            <ul id="places-root" class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
+            <ul id="places-root" class="btn-toggle-nav list-unstyled fw-normal pb-1 small"></ul>
+          </div>
+        </li>
 
-            </ul>
-          </div>
-        </li>
+        <!-- Landmarks (Live Section Frames) -->
         <li class="mb-1">
-          <button class="btn btn-toggle align-items-center rounded collapsed" data-bs-toggle="collapse" data-bs-target="#dashboard-collapse" aria-expanded="false">
-            Landmarks
+          <button class="btn btn-toggle align-items-center rounded" data-bs-toggle="collapse" data-bs-target="#dashboard-collapse" aria-expanded="true">
+            Frames
           </button>
-          <div class="collapse" id="dashboard-collapse">
-            <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-              <li><a href="#" class="link-dark rounded">TODO</a></li>
-            </ul>
+          <div class="collapse show" id="dashboard-collapse">
+            <ul id="np-landmarks-list" class="btn-toggle-nav list-unstyled fw-normal pb-1 small"></ul>
           </div>
         </li>
+
+        <!-- History -->
         <li class="mb-1">
-          <div id="np-history-header">
+          <div id="np-history-header" class="d-flex align-items-center flex-wrap">
             <button class="btn btn-toggle align-items-center rounded collapsed" data-bs-toggle="collapse" data-bs-target="#orders-collapse" aria-expanded="false">
               History
             </button>
-            <button class="btn" id="btnHistoryStatus">
+            <button class="btn btn-sm np-icon-btn" type="button" id="btnHistoryStatus">
               <i class="bi-calendar2"></i>
             </button>
-            <button id="btnUndo" class="btn" title="Undo">
+            <button id="btnUndo" class="btn btn-sm np-icon-btn" type="button" title="Undo (Ctrl+Z)">
               <i class="bi-arrow-90deg-left"></i>
             </button>
-            <button id="btnRedo" class="btn" title="Redo">
+            <button id="btnRedo" class="btn btn-sm np-icon-btn" type="button" title="Redo (Ctrl+Y)">
               <i class="bi-arrow-90deg-right"></i>
             </button>
-            <button class="btn" id="btnHistoryClear" title="Clear history">
+            <button class="btn btn-sm np-icon-btn" type="button" id="btnHistoryClear" title="Clear history">
               <i class="bi-calendar2-x"></i>
             </button>
           </div>
           <div class="collapse" id="orders-collapse">
-            <div id="historyContainer" class="container">
-              
-            </div>
-            <!-- <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small ">
-              <li><a href="#" class="link-dark rounded">TODO</a></li>
-            </ul> -->
+            <div id="historyContainer" class="container"></div>
           </div>
         </li>
-        <li class="border-top my-3"></li>
-        <!-- <li class="mb-1">
-          <button class="btn btn-toggle align-items-center rounded collapsed" data-bs-toggle="collapse" data-bs-target="#account-collapse" aria-expanded="false">
-            Account
-          </button>
-          <div class="collapse" id="account-collapse">
-            <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-              <li><a href="#" class="link-dark rounded">New...</a></li>
-              <li><a href="#" class="link-dark rounded">Profile</a></li>
-              <li><a href="#" class="link-dark rounded">Settings</a></li>
-              <li><a href="#" class="link-dark rounded">Sign out</a></li>
-            </ul>
-          </div>
-        </li> -->
       </ul>
     </div>
-  <div id="page-content-wrapper">  
 
-  <!-- <div class="notification-top"> -->
-    <nav id="navbar" class="navbar navbar-light bg-light container-fluid justify-content-start">
-      <a id="menu-toggle" class="btn btn-outline-secondary"><i class="bi-list-ul"></i></a>
-      <button id="btnSaveFast" class="btn btn-outline-secondary">💾</button>
-      <div class="d-flex" style="display: none!important;">
-        <input type="number" id="number" value=100>
-        <button id="btnAddLots" class="btn btn-outline-success">ADD!</button>
-      </div>
-      <!-- Example single danger button -->
-      <div class="dropdown">
-        <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-          Menu
-        </button>
-        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-          <a class="dropdown-item" id="btnRestart" data-bs-toggle="modal" data-bs-target="#modalYesNo">New Noteplace</a>
-          <a class="dropdown-item" id="btnClear" data-bs-toggle="modal" data-bs-target="#modalYesNo">Clear Noteplace</a>
-          <div class="dropdown-divider"></div>
-          <a class="dropdown-item" id="save" data-bs-toggle="modal" data-bs-target="#exampleModal">Save to local file</a>
-          <a class="dropdown-item" href="">
-            <label for="file">
-              Load from a local file<input type="file" id="file" name="file">
-            </label>
-          </a>
-          <div class="dropdown-divider"></div>
-          <a class="dropdown-item"><img style="height: 32px;" src="https://firebasestorage.googleapis.com/v0/b/drive-assets.google.com.a.appspot.com/o/Asset%20-%20Google%20Drive%20Lockup.png?alt=media" alt="Google Drive™">:</a>
-          <a class="dropdown-item" id="authorize_button">Authorize</a>
-          <a class="dropdown-item authorize-only" id="save_gdrive"><img style="height:16px" src="https://fonts.gstatic.com/s/i/productlogos/drive_2020q4/v8/web-64dp/logo_drive_2020q4_color_2x_web_64dp.png" alt="Google Drive™"> Save</a>
-          <a class="dropdown-item authorize-only" id="saveas_gdrive" data-bs-toggle="modal" data-bs-target="#exampleModal"><img style="height:16px" src="https://fonts.gstatic.com/s/i/productlogos/drive_2020q4/v8/web-64dp/logo_drive_2020q4_color_2x_web_64dp.png" alt="Google Drive™"> Save as..</a>
-          <a class="dropdown-item authorize-only" id="load_gdrive" data-bs-toggle="modal" data-bs-target="#exampleModal"><img style="height:16px" src="https://fonts.gstatic.com/s/i/productlogos/drive_2020q4/v8/web-64dp/logo_drive_2020q4_color_2x_web_64dp.png" alt="Google Drive™"> Load</a>
-          <a class="dropdown-item" id="signout_button">Sign Out</a>
-        </div>
-      </div>
-      <button id="btnPaletteToggle" class="btn btn-outline-primary" title="Icon palette" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePallette" aria-expanded="false" aria-controls="collapsePallette">
-        <i class="bi-palette"></i>
-      </button>
-      <button id="btnFreehand" class="btn btn-outline-primary" title="Draw something">
-        <i class="bi-pen"></i>
-      </button>
-      <!-- <button id="btnSaveView" class="btn btn-secondary" type="button">
-        Save View
-      </button> -->
-      
-    <!-- </div> -->
-    <div>
-      <div class="collapse" id="collapsePallette">
-        <div class="container card card-body">
-          <form class="form-inline">
+    <!-- Main Workspace -->
+    <div id="page-content-wrapper">
+      <nav id="navbar" class="navbar container-fluid justify-content-between np-navbar">
+        <div class="d-flex align-items-center gap-1 flex-wrap">
+          <button id="menu-toggle" type="button" class="btn btn-sm btn-outline-secondary" title="Toggle sidebar">
+            <i class="bi-layout-sidebar"></i>
+          </button>
 
-            <input type="text" class="form-control"  id="inputIconSearch" placeholder="Search icons..">
-
-          </form>
-          <div class='container-fluid card card-body horizontal-scrollable'>
-            <div id="palette-row"  class="row flex-row flex-nowrap">
+          <!-- Board Switcher (Custom Dropdown, no native select) -->
+          <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-1" type="button" id="boardMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi-kanban"></i>
+              <span id="current-board-name">Main Workspace</span>
+            </button>
+            <div class="dropdown-menu np-board-menu" aria-labelledby="boardMenuButton">
+              <div id="board-dropdown-list"></div>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="dropdown-item text-primary" id="btnNewBoardNav">
+                <i class="bi-plus-circle me-2"></i>New Board
+              </button>
             </div>
           </div>
-          <!-- 'Some placeholder content for the collapse component. This panel is hidden by default but revealed when the user activates the relevant trigger.' -->
+
+          <button id="btnNewNote" type="button" class="btn btn-sm btn-primary" title="Add Note (N)">
+            <i class="bi-plus-lg me-1"></i>Note
+          </button>
+          <button id="btnNewFrame" type="button" class="btn btn-sm btn-outline-secondary" title="Add Section Frame (F)">
+            <i class="bi-bounding-box me-1"></i>Frame
+          </button>
+          <button id="btnConnectMode" type="button" class="btn btn-sm btn-outline-secondary" title="Connect Notes (L)">
+            <i class="bi-bezier2"></i>
+          </button>
+          <button id="btnFreehand" type="button" class="btn btn-sm btn-outline-secondary" title="Freehand Draw">
+            <i class="bi-pen"></i>
+          </button>
+          <button id="btnAddImage" type="button" class="btn btn-sm btn-outline-secondary" title="Insert Local Image">
+            <i class="bi-image"></i>
+          </button>
+          <input type="file" id="npImageFileInput" accept="image/*" multiple class="d-none">
+          <button id="btnPaletteToggle" class="btn btn-sm btn-outline-secondary" title="Icon palette" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePallette" aria-expanded="false" aria-controls="collapsePallette">
+            <i class="bi-palette"></i>
+          </button>
+        </div>
+
+        <div class="d-flex align-items-center gap-1 flex-wrap">
+          <!-- Canvas / List Mode Switcher -->
+          <div class="btn-group btn-group-sm" role="group" aria-label="View mode">
+            <button id="btnViewCanvas" type="button" class="btn btn-outline-secondary active" title="Canvas View (V)">
+              <i class="bi-easel me-1"></i>Canvas
+            </button>
+            <button id="btnViewList" type="button" class="btn btn-outline-secondary" title="List View (V)">
+              <i class="bi-list-task me-1"></i>List
+            </button>
+          </div>
+
+          <button id="btnFilterToggle" type="button" class="btn btn-sm btn-outline-secondary" title="Filter by #tag or color">
+            <i class="bi-funnel"></i>
+          </button>
+          <button id="btnCmdPalette" type="button" class="btn btn-sm btn-outline-secondary" title="Command Palette (Ctrl+K)">
+            <i class="bi-command me-1"></i><span class="d-none d-md-inline">Ctrl+K</span>
+          </button>
+          <button id="btnThemeToggle" type="button" class="btn btn-sm btn-outline-secondary" title="Toggle Dark Mode">
+            <i class="bi-moon"></i>
+          </button>
+          <button id="btnSaveFast" type="button" class="btn btn-sm btn-outline-secondary" title="Save Workspace">
+            <i class="bi-floppy"></i>
+          </button>
+
+          <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+              Menu
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
+              <a class="dropdown-item" id="save" data-bs-toggle="modal" data-bs-target="#exampleModal"><i class="bi-download me-2"></i>Save JSON file</a>
+              <label class="dropdown-item mb-0 np-file-label" for="file">
+                <i class="bi-upload me-2"></i>Load JSON file
+                <input type="file" id="file" name="file" accept=".json">
+              </label>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" id="menuExportMd"><i class="bi-markdown me-2"></i>Export Markdown (.md)</a>
+              <a class="dropdown-item" id="menuExportPng"><i class="bi-file-earmark-image me-2"></i>Export Image (.png)</a>
+              <a class="dropdown-item" id="menuExportPdf"><i class="bi-file-earmark-pdf me-2"></i>Export / Print PDF</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" id="btnRestart" data-bs-toggle="modal" data-bs-target="#modalYesNo"><i class="bi-arrow-counterclockwise me-2"></i>Load Starter Notes</a>
+              <a class="dropdown-item text-danger" id="btnClear" data-bs-toggle="modal" data-bs-target="#modalYesNo"><i class="bi-trash me-2"></i>Clear Board</a>
+              <div class="dropdown-divider"></div>
+              <span class="dropdown-item-text small text-muted">Google Drive Sync</span>
+              <a class="dropdown-item" id="authorize_button">Authorize Google Drive</a>
+              <a class="dropdown-item authorize-only" id="save_gdrive">Save to Drive</a>
+              <a class="dropdown-item authorize-only" id="saveas_gdrive" data-bs-toggle="modal" data-bs-target="#exampleModal">Save as.. to Drive</a>
+              <a class="dropdown-item authorize-only" id="load_gdrive" data-bs-toggle="modal" data-bs-target="#exampleModal">Load from Drive</a>
+              <a class="dropdown-item" id="signout_button">Sign Out</a>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Icon Palette Collapse -->
+      <div class="collapse" id="collapsePallette">
+        <div class="container-fluid np-palette-drawer p-2">
+          <input type="text" class="form-control form-control-sm mb-2" id="inputIconSearch" placeholder="Search icons to drag or insert...">
+          <div class="horizontal-scrollable">
+            <div id="palette-row" class="row flex-row flex-nowrap"></div>
+          </div>
         </div>
       </div>
-    </div>
-  </nav>
-  <div id="container" class="container-fluid">
-    <div id="freehandField" class="w-100 h-100" style="display: none;"></div>
-    <div id="select-box"></div>
-    <div id="node_container" class="w-100 h-100">
 
-    </div>
-    <div style="display: none;" class="navbar navbar-expand-sm border border-dark container-fluid position-absolute bottom-0">
-      <p>
-        <textarea id="text"></textarea> 
-        FontSize:<input type="number" step="10" id="fontSize">
-        <button id="btnFontMinus" class="btn btn-outline-secondary">-</button>
-        <button id="btnFontPlus" class="btn btn-outline-secondary">+</button>
-        <span id="status"></span>
-      </p>
-    </div>
+      <!-- Tag & Color Filter Bar -->
+      <div id="np-filter-bar" class="np-filter-bar" style="display: none;">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="np-filter-label"><i class="bi-tags me-1"></i>Tags:</span>
+          <div id="np-filter-tags" class="d-flex align-items-center gap-1 flex-wrap"></div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="np-filter-label">Colors:</span>
+          <div id="np-filter-colors" class="d-flex align-items-center gap-1"></div>
+          <button id="np-filter-clear" type="button" class="btn btn-sm btn-outline-secondary" style="display: none;">Clear</button>
+        </div>
+      </div>
 
-    <div id="searchSideBar" class="position-fixed end-0 h-100 bg-light toggled">
-      <button id="search-toggle" class="position-fixed sm-n5 mb-1" title="Search! (Ctrl/Cmd-F / F3)"><i class="bi-search"></i></button>
-      <div id="scale-box" class="position-fixed b-1 sm-n5 mb-1">
-        <button id="btnZoomIn" class="btn btn-outline-secondary">➕</button>
-        <button id="btnZoomOut" class="btn btn-outline-secondary">➖</button>
-        <!-- <i class="bi-search"></i> -->
-      </div>
-      <div class="container row my-1">
-        <input type="text" id="searchInput">
-      </div>
-      <div class="container h-100" id="searchResultContainer">
+      <!-- Canvas Container -->
+      <div id="container" class="container-fluid p-0">
+        <div id="np-grid-bg"></div>
+        <svg id="links-layer"></svg>
+        <div id="freehandField" class="w-100 h-100" style="display: none;"></div>
+        <div id="select-box"></div>
+        <div id="node_container" class="w-100 h-100"></div>
+
+        <!-- Markdown Editor Floating Toolbar -->
+        <div id="np-editor-toolbar" class="np-editor-toolbar" style="display: none;" onmousedown="event.stopPropagation(); event.preventDefault();">
+          <button type="button" class="np-et-btn" title="Heading" onclick="applyMarkdownFormat('heading')"><i class="bi-type-h2"></i></button>
+          <button type="button" class="np-et-btn" title="Bold" onclick="applyMarkdownFormat('bold')"><i class="bi-type-bold"></i></button>
+          <button type="button" class="np-et-btn" title="Italic" onclick="applyMarkdownFormat('italic')"><i class="bi-type-italic"></i></button>
+          <button type="button" class="np-et-btn" title="Bullet list" onclick="applyMarkdownFormat('list')"><i class="bi-list-ul"></i></button>
+          <button type="button" class="np-et-btn" title="Checklist" onclick="applyMarkdownFormat('checklist')"><i class="bi-check2-square"></i></button>
+          <button type="button" class="np-et-btn" title="Code" onclick="applyMarkdownFormat('code')"><i class="bi-code-slash"></i></button>
+          <button type="button" class="np-et-btn" title="Link" onclick="applyMarkdownFormat('link')"><i class="bi-link-45deg"></i></button>
+          <span class="np-et-sep"></span>
+          <button type="button" class="btn btn-sm btn-primary py-0 px-2" onclick="_ContentEditing.stop()">Done</button>
+        </div>
+
+        <!-- Link Edit Popover -->
+        <div id="np-link-popover" class="np-link-popover" style="display: none;" onmousedown="event.stopPropagation();">
+          <input type="text" id="np-link-label-input" class="form-control form-control-sm" placeholder="Connector label...">
+          <button type="button" id="np-link-delete-btn" class="btn btn-sm btn-outline-danger" title="Remove connection"><i class="bi-trash"></i></button>
+          <button type="button" id="np-link-close-btn" class="btn btn-sm btn-outline-secondary" title="Close"><i class="bi-x-lg"></i></button>
+        </div>
+
+        <!-- List / Document View Panel -->
+        <div id="np-list-view" class="np-list-view" style="display: none;">
+          <div class="np-list-header">
+            <input type="text" id="np-list-search" class="form-control form-control-sm" placeholder="Filter notes in list...">
+            <button type="button" id="np-list-new-btn" class="btn btn-sm btn-primary"><i class="bi-plus-lg me-1"></i>New Note</button>
+          </div>
+          <div id="np-list-view-cards" class="np-list-cards"></div>
+        </div>
+
+        <!-- Floating Quick Actions (Bottom-Left) -->
+        <div id="np-floating-actions" class="np-floating-actions">
+          <button id="btnFloatingNewNote" type="button" class="btn btn-primary btn-sm np-fab-btn" title="Create Note (N)">
+            <i class="bi-plus-lg me-1"></i>Add Note
+          </button>
+          <span class="np-hint-pill d-none d-lg-inline-flex">Double-click canvas or press N</span>
+        </div>
+
+        <!-- Minimap & Zoom Controls (Bottom-Right) -->
+        <div id="np-bottom-right-hud" class="np-bottom-right-hud">
+          <div id="np-minimap-box" class="np-minimap-box">
+            <canvas id="np-minimap-canvas" width="180" height="108"></canvas>
+          </div>
+          <div id="scale-box" class="np-zoom-bar">
+            <button id="btnZoomOut" type="button" class="np-zoom-btn" title="Zoom Out"><i class="bi-dash-lg"></i></button>
+            <button id="btnZoomReset" type="button" class="np-zoom-pct" title="Reset Zoom to 100% (Ctrl+0)">100%</button>
+            <button id="btnZoomIn" type="button" class="np-zoom-btn" title="Zoom In"><i class="bi-plus-lg"></i></button>
+            <span class="np-zoom-sep"></span>
+            <button id="btnFitAll" type="button" class="np-zoom-btn" title="Fit All Notes (Shift+1)"><i class="bi-fullscreen"></i></button>
+            <button id="btnScrollMode" type="button" class="np-zoom-btn" title="Scroll mode"><i class="bi-hand-index"></i></button>
+            <button id="btnSnapGrid" type="button" class="np-zoom-btn" title="Snap to Grid"><i class="bi-grid-3x3"></i></button>
+            <button id="btnMinimapToggle" type="button" class="np-zoom-btn" title="Toggle Minimap"><i class="bi-map"></i></button>
+          </div>
+        </div>
+
+        <!-- Legacy hidden fields kept for compatibility -->
+        <div style="display: none;" class="navbar navbar-expand-sm border border-dark container-fluid position-absolute bottom-0">
+          <p>
+            <textarea id="text"></textarea>
+            FontSize:<input type="number" step="10" id="fontSize">
+            <button id="btnFontMinus" class="btn btn-outline-secondary">-</button>
+            <button id="btnFontPlus" class="btn btn-outline-secondary">+</button>
+            <span id="status"></span>
+          </p>
+        </div>
+
+        <!-- Right Search Sidebar -->
+        <div id="searchSideBar" class="position-fixed end-0 h-100 toggled">
+          <button id="search-toggle" type="button" class="position-fixed sm-n5 mb-1" title="Search (Ctrl+F / F3)">
+            <i class="bi-search"></i>
+          </button>
+          <div class="container row my-2 px-2">
+            <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Search notes & places...">
+          </div>
+          <div class="container h-100" id="searchResultContainer"></div>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- Command Palette (Ctrl+K) -->
+  <div id="np-cmd-overlay" class="np-cmd-overlay" style="display: none;">
+    <div class="np-cmd-dialog">
+      <div class="np-cmd-input-wrap">
+        <i class="bi-search"></i>
+        <input type="text" id="np-cmd-input" placeholder="Search notes, boards, or run a command..." autocomplete="off">
+        <span class="np-cmd-esc">Esc</span>
+      </div>
+      <div id="np-cmd-list" class="np-cmd-list"></div>
+    </div>
+  </div>
 
-  
-</div>
-  <!-- </div> -->
+  <!-- Print-only export area -->
+  <div id="np-print-area"></div>
 
-  <!-- Modal -->
-  <div class="modal fade" id="exampleModal" tabindex="-4" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <!-- Save / Load Modal -->
+  <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="exampleModalLabel">Save file</h5>
-          <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-          </button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
           <div class="form-group" id="modal-input-group">
             <label for="modal-input" class="col-form-label">Filename:</label>
             <input type="text" class="form-control my-2" id="modal-input">
           </div>
-          <div id="modal-list" class="container">
-            
-          </div>
+          <div id="modal-list" class="container"></div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="document.getElementById('modal-save').style.display='block';">Close</button>
@@ -222,19 +344,16 @@
       </div>
     </div>
   </div>
-  <!-- Modal -->
-  <div class="modal fade" id="modalYesNo" tabindex="-2" role="dialog" aria-labelledby="modalYesNoLabel" aria-hidden="true">
+
+  <!-- Confirm Modal -->
+  <div class="modal fade" id="modalYesNo" tabindex="-1" role="dialog" aria-labelledby="modalYesNoLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="modalYesNoLabel">Yes Or No?</h5>
-          <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-          </button>
+          <h5 class="modal-title" id="modalYesNoLabel">Confirm</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body" id="modalYesNoBody">
-          Are you sure ??
-        </div>  
+        <div class="modal-body" id="modalYesNoBody">Are you sure?</div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="modalYesNo-No">No</button>
           <button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="modalYesNo-Yes">Yes</button>
@@ -242,26 +361,45 @@
       </div>
     </div>
   </div>
-  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+
+  <!-- Prompt Modal -->
+  <div class="modal fade" id="npPromptModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="npPromptModalTitle">Prompt</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <label for="npPromptModalInput" class="form-label" id="npPromptModalLabel">Name</label>
+          <input type="text" id="npPromptModalInput" class="form-control">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" id="npPromptModalConfirm">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="position-fixed bottom-0 start-50 translate-middle-x p-3" style="z-index: 1200">
     <div class="toast align-items-center hide" role="alert" aria-live="assertive" aria-atomic="true">
       <div class="d-flex">
-        <div class="toast-body">
-          Hello, world! This is a toast message.
-        </div>
+        <div class="toast-body">Ready</div>
         <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
       </div>
     </div>
   </div>
-  
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js" integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf" crossorigin="anonymous"></script>  <script src="jquery.mousewheel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js" integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf" crossorigin="anonymous"></script>
+  <script src="jquery.mousewheel.min.js"></script>
   <script src="https://cdn.jsdelivr.net/remarkable/1.7.1/remarkable.min.js"></script>
 
   <script src="universal.js"></script>
   <script src="gdrive.js"></script>
-
-
   <script src="consts.js"></script>
+  <script src="storage.js"></script>
   <script src="view.js"></script>
   <script src="nodes_default.js"></script>
   <script src="nodes.js"></script>
@@ -270,18 +408,10 @@
   <script src="history.js"></script>
   <script src="freehand.js"></script>
   <script src="localStorage.js"></script>
-  <script src="main.js"></script>
-  <script src="search.js"></script>
+  <script src="boards.js"></script>
+  <script src="features.js"></script>
   <script src="files.js"></script>
-
-
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WMZN3SVWKD"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-WMZN3SVWKD');
-  </script>
+  <script src="search.js"></script>
+  <script src="main.js"></script>
 </body>
+</html>
